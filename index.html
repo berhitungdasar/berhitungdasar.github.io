@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayo Belajar Berhitung - Untuk Slow Learner</title>
+    <!-- Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts untuk tipografi yang ramah anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0fdf4; /* Warna hijau pastel yang menenangkan */
+            background-image: radial-gradient(#bbf7d0 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        /* Animasi kustom */
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.4s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s infinite ease-in-out;
+        }
+
+        /* Styling ikon apel SVG */
+        .apple-icon {
+            width: 40px;
+            height: 40px;
+            display: inline-block;
+            margin: 2px;
+            filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07));
+        }
+        
+        @media (max-width: 640px) {
+            .apple-icon {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 text-slate-800">
+
+    <!-- Layar Mulai (Untuk Interaksi Audio) -->
+    <div id="startScreen" class="fixed inset-0 bg-emerald-500 z-50 flex flex-col items-center justify-center text-white p-4 transition-opacity duration-500">
+        <h1 class="text-5xl md:text-6xl font-bold mb-6 text-center animate-bounce-slow">Siap Belajar?</h1>
+        <p class="text-xl mb-8 text-center max-w-md">Klik tombol di bawah untuk mulai berhitung buah apel!</p>
+        <button onclick="startGame()" class="bg-white text-emerald-600 font-bold text-3xl py-4 px-10 rounded-full shadow-lg hover:scale-105 transition-transform active:scale-95">
+            ▶ Mulai Bermain
+        </button>
+    </div>
+
+    <!-- Header / Judul Aplikasi -->
+    <header class="text-center mb-8 animate-pop">
+        <h1 class="text-4xl md:text-5xl font-bold text-emerald-600 mb-2 drop-shadow-sm">
+            Ayo Belajar Berhitung
+        </h1>
+        <div class="inline-block bg-amber-100 text-amber-800 px-4 py-1 rounded-full font-semibold text-lg mb-3 shadow-sm">
+            Untuk Slow Learner
+        </div>
+        <p class="text-slate-600 text-lg max-w-md mx-auto font-medium">
+            Aplikasi interaktif untuk belajar berhitung dasar.
+            Hitung buah apelnya dan pilih jawaban yang benar!
+        </p>
+    </header>
+
+    <!-- Area Permainan Utama -->
+    <main class="bg-white rounded-3xl shadow-xl p-6 md:p-10 w-full max-w-2xl border-4 border-emerald-100 relative">
+        
+        <!-- Papan Skor -->
+        <div class="absolute -top-6 right-6 bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full font-bold text-xl shadow-lg border-2 border-white flex items-center gap-2">
+            ⭐ <span id="score">0</span>
+        </div>
+
+        <!-- Area Visual (Buah-buahan) -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-8 min-h-[120px]" id="visualArea">
+            <div id="applesGroup1" class="flex flex-wrap justify-center max-w-[150px] min-h-[50px]"></div>
+            <div class="text-5xl font-bold text-slate-300">+</div>
+            <div id="applesGroup2" class="flex flex-wrap justify-center max-w-[150px] min-h-[50px]"></div>
+        </div>
+
+        <!-- Area Persamaan Angka -->
+        <div class="text-center mb-10">
+            <div class="text-5xl md:text-7xl font-bold text-slate-700 flex justify-center items-center gap-4">
+                <span id="num1Display" class="text-blue-500">0</span>
+                <span class="text-slate-300 text-4xl">+</span>
+                <span id="num2Display" class="text-rose-500">0</span>
+                <span class="text-slate-300 text-4xl">=</span>
+                <span id="questionMark" class="text-emerald-500 bg-emerald-50 w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center border-4 border-dashed border-emerald-300">?</span>
+            </div>
+        </div>
+
+        <!-- Area Pilihan Jawaban -->
+        <div class="grid grid-cols-3 gap-4 md:gap-6" id="optionsContainer">
+            <!-- Tombol akan di-generate oleh JavaScript -->
+        </div>
+
+        <!-- Pesan Umpan Balik (Feedback) -->
+        <div id="feedbackMessage" class="mt-8 text-center text-2xl font-bold h-10 transition-all duration-300 opacity-0">
+            Pesan
+        </div>
+
+    </main>
+
+    <!-- Tombol Reset / Mulai Ulang -->
+    <button onclick="resetGame()" class="mt-8 text-slate-500 hover:text-emerald-600 font-semibold underline decoration-2 underline-offset-4 transition-colors">
+        Mulai dari awal
+    </button>
+
+    <script>
+        // --- State Aplikasi ---
+        let currentNum1 = 0;
+        let currentNum2 = 0;
+        let correctAnswer = 0;
+        let score = 0;
+        let isWaitingForNext = false;
+
+        // SVG Apel untuk representasi visual
+        const appleSVG = `
+            <svg class="apple-icon animate-pop" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.5C10 21.5 7 21.5 5.5 19.5C4 17.5 3 14 4 10.5C4.5 8.5 6 7 8 7C9.5 7 11 8 12 8C13 8 14.5 7 16 7C18 7 19.5 8.5 20 10.5C21 14 20 17.5 18.5 19.5C17 21.5 14 21.5 12 21.5Z" fill="#ef4444"/>
+                <path d="M12 7C12 7 11 4 13 2C13 2 15 3 14 6C13.5 7.5 12 7 12 7Z" fill="#22c55e"/>
+                <path d="M14 6C14 6 12.5 5.5 11.5 6.5" stroke="#166534" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        // --- Fungsi Utama ---
+
+        // Inisialisasi game saat halaman dimuat
+        function initGame() {
+            score = 0;
+            updateScoreDisplay();
+            generateQuestion();
+        }
+
+        // Menghasilkan pertanyaan baru
+        function generateQuestion() {
+            isWaitingForNext = false;
+            
+            // Untuk slow learner, kita batasi penjumlahan dasar (hasil maksimal 10)
+            // Agar visualisasi apel tidak terlalu penuh
+            currentNum1 = Math.floor(Math.random() * 5) + 1; // 1 sampai 5
+            currentNum2 = Math.floor(Math.random() * 5) + 1; // 1 sampai 5
+            correctAnswer = currentNum1 + currentNum2;
+
+            // Update UI Teks
+            document.getElementById('num1Display').textContent = currentNum1;
+            document.getElementById('num2Display').textContent = currentNum2;
+            document.getElementById('questionMark').textContent = '?';
+            document.getElementById('questionMark').className = "text-emerald-500 bg-emerald-50 w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center border-4 border-dashed border-emerald-300";
+
+            // Update UI Visual (Apel)
+            renderVisuals('applesGroup1', currentNum1);
+            renderVisuals('applesGroup2', currentNum2);
+
+            // Generate pilihan jawaban
+            generateOptions();
+            
+            // Sembunyikan pesan feedback
+            const feedback = document.getElementById('feedbackMessage');
+            feedback.style.opacity = '0';
+        }
+
+        // Render apel sesuai angka
+        function renderVisuals(elementId, count) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            // Menambahkan delay sedikit untuk efek animasi pop muncul satu per satu
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    container.innerHTML += appleSVG;
+                }, i * 100);
+            }
+        }
+
+        // Menghasilkan tombol pilihan jawaban
+        function generateOptions() {
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            // Membuat 3 pilihan: 1 benar, 2 salah (tapi nilainya dekat dengan jawaban benar)
+            let options = [correctAnswer];
+            
+            while (options.length < 3) {
+                // Generate angka acak di sekitar jawaban benar (± 3)
+                let randomWrong = correctAnswer + (Math.floor(Math.random() * 5) - 2);
+                // Pastikan tidak negatif, tidak 0, dan belum ada di array pilihan
+                if (randomWrong > 0 && !options.includes(randomWrong)) {
+                    options.push(randomWrong);
+                }
+            }
+
+            // Acak urutan pilihan
+            options = options.sort(() => Math.random() - 0.5);
+
+            // Buat elemen tombol
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.textContent = option;
+                btn.className = "bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold text-4xl md:text-5xl py-6 rounded-2xl shadow-[0_6px_0_0_#bae6fd] hover:shadow-[0_2px_0_0_#bae6fd] hover:translate-y-[4px] transition-all active:shadow-none active:translate-y-[6px]";
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Memeriksa jawaban pengguna
+        function checkAnswer(selectedAnswer, buttonElement) {
+            if (isWaitingForNext) return; // Cegah klik ganda saat transisi
+
+            const feedback = document.getElementById('feedbackMessage');
+            const questionMark = document.getElementById('questionMark');
+
+            if (selectedAnswer === correctAnswer) {
+            // JAWABAN BENAR
+            isWaitingForNext = true;
+            score += 1;
+            updateScoreDisplay();
+
+            // Panggil suara
+            speak("Hebat! Jawabanmu Benar!");
+
+            // Efek visual sukses
+            buttonElement.classList.remove('bg-sky-100', 'text-sky-700', 'shadow-[0_6px_0_0_#bae6fd]');
+                buttonElement.classList.add('bg-emerald-400', 'text-white', 'shadow-[0_6px_0_0_#059669]');
+                
+                questionMark.textContent = correctAnswer;
+                questionMark.className = "text-white bg-emerald-500 w-16 h-16 md:w-20 md:h-20 rounded-2xl flex items-center justify-center border-4 border-emerald-600 animate-bounce-slow text-5xl";
+
+                feedback.textContent = "Hebat! Jawabanmu Benar! 🎉";
+                feedback.className = "mt-8 text-center text-2xl font-bold h-10 transition-all duration-300 opacity-100 text-emerald-600 animate-pop";
+
+                // Pindah ke soal berikutnya setelah delay
+                setTimeout(() => {
+                    generateQuestion();
+                }, 2500);
+
+            } else {
+            // JAWABAN SALAH
+            
+            // Panggil suara
+            speak("Ups! Coba hitung lagi apelnya pelan-pelan.");
+
+            // Efek visual salah yang lembut
+            buttonElement.classList.add('animate-shake', 'bg-red-100', 'text-red-500');
+                setTimeout(() => {
+                    buttonElement.classList.remove('animate-shake', 'bg-red-100', 'text-red-500');
+                }, 500);
+
+                feedback.textContent = "Ups! Coba hitung lagi apelnya ya. 🍎";
+                feedback.className = "mt-8 text-center text-xl font-bold h-10 transition-all duration-300 opacity-100 text-rose-500";
+            }
+        }
+
+        // Update tampilan skor
+    function updateScoreDisplay() {
+        document.getElementById('score').textContent = score;
+    }
+
+    // --- Fungsi Audio (Text-to-Speech) ---
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // Hentikan suara sebelumnya
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID'; // Bahasa Indonesia
+            utterance.rate = 0.85; // Sedikit diperlambat agar jelas untuk slow learner
+            utterance.pitch = 1.1; // Sedikit dinaikkan agar terdengar lebih ramah (umumnya suara perempuan)
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // Fungsi Memulai Permainan (dari layar awal)
+    function startGame() {
+        const startScreen = document.getElementById('startScreen');
+        startScreen.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+            startScreen.style.display = 'none';
+        }, 500);
+        
+        initGame();
+        speak("Halo! Ayo belajar berhitung. Hitung buah apelnya, lalu pilih jawaban yang benar di bawah ini.");
+    }
+
+    // Reset permainan
+    function resetGame() {
+        initGame();
+        speak("Mari kita mulai dari awal.");
+    }
+
+    // Hapus pemanggilan otomatis initGame (karena butuh klik layar awal untuk izin audio browser)
+    // window.onload = initGame;
+    
+    // Memancing agar mesin suara dimuat di background sejak awal
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function() {
+            window.speechSynthesis.getVoices();
+        };
+    }
+
+</script>
+</body>
+</html>
